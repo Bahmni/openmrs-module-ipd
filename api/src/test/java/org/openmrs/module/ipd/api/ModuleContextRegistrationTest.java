@@ -15,7 +15,15 @@ public class ModuleContextRegistrationTest {
         new XmlBeanDefinitionReader(context)
                 .loadBeanDefinitions(new ClassPathResource("moduleApplicationContext.xml"));
 
-        assertTrue(context.containsBeanDefinition("medicationAdministrationFhirR4ResourceProvider"));
+        /**
+         * The following is commented off, as the ipdMedicationAdministrationFhirR4ResourceProvider is
+         * not registered as a FHIR ResourceProvider, because it overrides the read,create,update,patch
+         * methods. The provider should ideally only register custom operations such as "$acknowlege"
+         * and handle any workflow relevant processes either extending on necessary SPI on
+         * MedicationAdministration module or using AOP interceptors.
+         */
+
+        // assertTrue(context.containsBeanDefinition("ipdMedicationAdministrationFhirR4ResourceProvider"));
         assertTrue(context.containsBeanDefinition("medicationAdministrationFhirRequestMapper"));
         assertTrue(context.containsBeanDefinition("IPDMedicationAdministrationServiceImpl")
                 || context.containsBeanDefinition("iPDMedicationAdministrationServiceImpl"));

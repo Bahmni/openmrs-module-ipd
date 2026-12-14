@@ -10,15 +10,15 @@ import org.openmrs.Patient;
 import org.openmrs.Visit;
 import org.openmrs.VisitType;
 import org.openmrs.api.context.Context;
-import org.openmrs.module.fhir2.apiext.dao.FhirMedicationAdministrationDao;
 import org.openmrs.module.ipd.api.BaseIntegrationTest;
 import org.openmrs.module.ipd.api.dao.ScheduleDAO;
 import org.openmrs.module.ipd.api.dao.SlotDAO;
-import org.openmrs.module.ipd.api.model.MedicationAdministration;
 import org.openmrs.module.ipd.api.model.Reference;
 import org.openmrs.module.ipd.api.model.Schedule;
 import org.openmrs.module.ipd.api.model.Slot;
 import org.openmrs.module.ipd.api.util.DateTimeUtil;
+import org.openmrs.module.medicationadministration.api.dao.FhirMedicationAdministrationDao;
+import org.openmrs.module.medicationadministration.model.MedicationAdministration;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
@@ -39,7 +39,7 @@ public class HibernateSlotDAOIntegrationTest extends BaseIntegrationTest {
     private SessionFactory sessionFactory;
 
     @Autowired
-    private FhirMedicationAdministrationDao<MedicationAdministration> medicationAdministrationDao;
+    private FhirMedicationAdministrationDao medicationAdministrationDao;
 
     @Test
     public void shouldSaveTheSlotForPatientGivenPatientSchedule() {

@@ -643,4 +643,67 @@
         </sql>
     </changeSet>
 
+    <!--
+        Moved from Medication Administration module: Start
+        changeset id: 202312121625_add_concept_related_procedures - must not drop procedures unconditionally
+        The stored procedures come from reporting module and this module should not assume anything and/or drop
+        procedures. Better solution is to use a templatized SQL file and pass property from changeset for data setup
+    -->
+    <changeSet id="202312121625_add_concept_related_procedures" author="Bahmni">
+        <preConditions onFail="HALT" onError="HALT">
+            <or>
+                <and>
+                    <dbms type="mysql"/>
+                    <sqlCheck expectedResult="2">
+                        SELECT COUNT(*)
+                        FROM information_schema.routines
+                        WHERE routine_schema = DATABASE()
+                        AND routine_type = 'PROCEDURE'
+                        AND routine_name IN ('add_concept', 'add_concept_reference_map')
+                    </sqlCheck>
+                </and>
+                <and>
+                    <dbms type="postgresql"/>
+                    <sqlCheck expectedResult="2">
+                        SELECT COUNT(*)
+                        FROM information_schema.routines
+                        WHERE routine_schema = current_schema()
+                        AND routine_type = 'PROCEDURE'
+                        AND routine_name IN ('add_concept', 'add_concept_reference_map')
+                    </sqlCheck>
+                </and>
+            </or>
+        </preConditions>
+        <comment>Creates procedures for adding concepts and its reference source mappings</comment>
+        <sql>
+            DROP PROCEDURE IF EXISTS add_concept;
+            DROP PROCEDURE IF EXISTS add_concept_reference_map;
+        </sql>
+        <sqlFile splitStatements="false" path="AddConceptProcedure.sql"/>
+        <sqlFile splitStatements="false" path="AddConceptReferenceMapProcedure.sql"/>
+    </changeSet>
+    <!--
+        Moved from Medication Administration module
+        changeset id: 202312121625_add_MA_related_concepts - done through MedicationAdministrationStatusConcepts.sql
+         the inserted records appears to be redundant. as status is enum,
+         and mapped to org.hl7.fhir.r4.model.MedicationAdministration.MedicationAdministrationStatus
+        Similarly, MedicationAdministrationPerformerFunctionConcepts populates concepts that are used
+        for MedicationAdministration.performer.function - and these seem to be hardcoded from UI.
+        check MedicationAdministrationPerformerRequest.function - which is a string.
+        If IPD module must assume the concept names, then it should resolve the concepts by name internally first.
+        Alternatively, create the concepts with FIXED uuids, and pass from the frontend.
+
+        Creating concepts without fixed UUID, create situations where concepts can not be managed
+        easily from initializer - e.g. cases like L10n/i18n.
+        use a templatized SQL file for data setup, if we must, and use fixed UUIDs.
+    -->
+    <changeSet id="202312121625_add_MA_related_concepts" author="Bahmni">
+        <comment>Creates MA status and performer function concepts and relevant reference source mappings</comment>
+        <sqlFile splitStatements="true" path="MedicationAdministrationStatusConcepts.sql"/>
+        <sqlFile splitStatements="true" path="MedicationAdministrationPerformerFunctionConcepts.sql"/>
+    </changeSet>
+    <!--
+        Moved from Medication Administration module: End
+    -->
+
 </databaseChangeLog>

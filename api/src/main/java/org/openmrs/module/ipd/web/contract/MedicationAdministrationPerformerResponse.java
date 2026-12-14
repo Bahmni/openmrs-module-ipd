@@ -2,7 +2,7 @@ package org.openmrs.module.ipd.web.contract;
 
 import lombok.*;
 import org.codehaus.jackson.annotate.JsonIgnoreProperties;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationPerformer;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationPerformer;
 import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.representation.Representation;
 

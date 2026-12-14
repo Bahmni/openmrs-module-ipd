@@ -62,7 +62,7 @@ public class HibernateWardDAO implements WardDAO {
                     "where assignment.endDatetime is null and v.stopDatetime is null ";
 
             if(location != null){
-                queryString += "and l.parentLocation = :location ";
+                queryString += "and l.parentLocation = :location or l = :location";
             }
 
             if (provider != null) {
