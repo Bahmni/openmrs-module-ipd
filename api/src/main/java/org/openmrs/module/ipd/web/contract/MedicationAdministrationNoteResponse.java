@@ -4,7 +4,7 @@ import lombok.*;
 import org.codehaus.jackson.annotate.JsonIgnoreProperties;
 import org.openmrs.Concept;
 import org.openmrs.module.fhirExtension.model.Task;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
 import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.representation.Representation;
 

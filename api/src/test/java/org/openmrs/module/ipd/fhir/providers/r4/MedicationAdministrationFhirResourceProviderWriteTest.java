@@ -42,10 +42,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.openmrs.api.APIException;
-import org.openmrs.module.fhir2.apiext.FhirMedicationAdministrationService;
 import org.openmrs.module.fhir2.model.FhirReference;
 import org.openmrs.module.fhir2.model.FhirTask;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
 import org.openmrs.module.ipd.fhir.IPDFhirConstants;
 import org.openmrs.module.ipd.fhir.mapper.MedicationAdministrationFhirRequestMapper;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationAcknowledgementRequest;
@@ -54,6 +52,8 @@ import org.openmrs.module.ipd.web.contract.MedicationAdministrationRequest;
 import org.openmrs.module.ipd.web.service.AmendmentConflictException;
 import org.openmrs.module.ipd.web.service.IPDMedicationAdministrationService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
+import org.openmrs.module.medicationadministration.api.FhirMedicationAdministrationService;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
 
 @RunWith(MockitoJUnitRunner.Silent.class)
 public class MedicationAdministrationFhirResourceProviderWriteTest {

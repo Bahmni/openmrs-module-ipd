@@ -5,9 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.fhirExtension.model.Task;
 import org.openmrs.module.fhirExtension.service.TaskService;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationPerformer;
 import org.openmrs.module.ipd.web.util.AcknowledgementTaskUtil;
+import org.openmrs.module.medicationadministration.model.MedicationAdministration;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationPerformer;
 import org.openmrs.module.webservices.rest.web.ConversionUtil;
 import org.openmrs.module.webservices.rest.web.representation.Representation;
 
@@ -42,7 +43,7 @@ public class MedicationAdministrationResponse {
     private Object site;
     private Date administeredDateTime;
 
-    public static MedicationAdministrationResponse createFrom(org.openmrs.module.ipd.api.model.MedicationAdministration openmrsMedicationAdministration) {
+    public static MedicationAdministrationResponse createFrom(MedicationAdministration openmrsMedicationAdministration) {
         if (openmrsMedicationAdministration == null) {
             return null;
         }
@@ -89,7 +90,7 @@ public class MedicationAdministrationResponse {
                 .providers(providers)
                 .notes(notes)
                 .drug(ConversionUtil.convertToRepresentation(openmrsMedicationAdministration.getDrug(), Representation.REF))
-                .dosingInstructions(openmrsMedicationAdministration.getDosingInstructions())
+                .dosingInstructions(openmrsMedicationAdministration.getDoseText())
                 .dose(openmrsMedicationAdministration.getDose())
                 .doseUnits(ConversionUtil.convertToRepresentation(openmrsMedicationAdministration.getDoseUnits(), Representation.REF))
                 .route(ConversionUtil.convertToRepresentation(openmrsMedicationAdministration.getRoute(), Representation.REF))

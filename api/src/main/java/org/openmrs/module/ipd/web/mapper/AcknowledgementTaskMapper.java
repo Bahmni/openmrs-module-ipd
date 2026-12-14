@@ -12,7 +12,7 @@ import org.openmrs.module.fhir2.model.FhirReference;
 import org.openmrs.module.fhir2.model.FhirTask;
 import org.openmrs.module.fhirExtension.model.FhirTaskRequestedPeriod;
 import org.openmrs.module.fhirExtension.model.Task;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

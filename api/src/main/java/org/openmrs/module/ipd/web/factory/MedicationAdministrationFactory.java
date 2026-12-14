@@ -8,14 +8,14 @@ import org.openmrs.Encounter;
 import org.openmrs.Order;
 import org.openmrs.Patient;
 import org.openmrs.api.context.Context;
-import org.openmrs.module.fhir2.apiext.translators.MedicationAdministrationTranslator;
-import org.openmrs.module.ipd.api.model.MedicationAdministration;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationPerformer;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationNoteRequest;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationPerformerRequest;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationRequest;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationResponse;
+import org.openmrs.module.medicationadministration.api.translators.MedicationAdministrationTranslator;
+import org.openmrs.module.medicationadministration.model.MedicationAdministration;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationPerformer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class MedicationAdministrationFactory {
 
-    private MedicationAdministrationTranslator medicationAdministrationTranslator;
+    private final MedicationAdministrationTranslator medicationAdministrationTranslator;
 
     @Autowired
     public MedicationAdministrationFactory(MedicationAdministrationTranslator medicationAdministrationTranslator) {
@@ -47,7 +47,7 @@ public class MedicationAdministrationFactory {
             medicationAdministration.setDrugOrder(drugOrder);
             medicationAdministration.setEncounter(resolveEncounter(request.getEncounterUuid(), drugOrder));
             medicationAdministration.setDrug(getDrug(request.getDrugUuid()));
-            medicationAdministration.setDosingInstructions(request.getDosingInstructions());
+            medicationAdministration.setDoseText(request.getDosingInstructions());
             medicationAdministration.setDose(request.getDose());
             medicationAdministration.setDoseUnits(getConcept(request.getDoseUnits()));
             medicationAdministration.setRoute(getConcept(request.getRoute()));
@@ -91,7 +91,7 @@ public class MedicationAdministrationFactory {
         existingMedicationAdministration.setEncounter(resolveEncounter(request.getEncounterUuid(), drugOrder));
         existingMedicationAdministration.setDrug(getDrug(request.getDrugUuid()));
         existingMedicationAdministration.setStatusReason(getConcept(request.getStatusReason()));
-        existingMedicationAdministration.setDosingInstructions(request.getDosingInstructions());
+        existingMedicationAdministration.setDoseText(request.getDosingInstructions());
         existingMedicationAdministration.setDose(request.getDose());
         existingMedicationAdministration.setDoseUnits(getConcept(request.getDoseUnits()));
         existingMedicationAdministration.setRoute(getConcept(request.getRoute()));

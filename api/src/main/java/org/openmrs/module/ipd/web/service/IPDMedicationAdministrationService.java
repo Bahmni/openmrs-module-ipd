@@ -2,10 +2,10 @@ package org.openmrs.module.ipd.web.service;
 
 import org.hl7.fhir.r4.model.MedicationAdministration;
 import org.openmrs.module.fhirExtension.model.Task;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationAcknowledgementRequest;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationNoteRequest;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationRequest;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
 
 public interface IPDMedicationAdministrationService {
 
