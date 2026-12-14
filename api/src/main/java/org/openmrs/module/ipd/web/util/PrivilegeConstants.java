@@ -16,4 +16,8 @@ public class PrivilegeConstants {
     public static final String GET_MEDICATION_TASKS = "Get Medication Tasks";
     @AddOnStartup(description = "Approve Amend Note description")
     public static final String APPROVE_AMEND_NOTE = "Approve Amend Note";
+    @AddOnStartup(description = "Get IPD Ward Patients description")
+    public static final String GET_IPD_WARD_PATIENTS = "Get IPD Ward Patients";
+    @AddOnStartup(description = "Edit Care Team description")
+    public static final String EDIT_CARE_TEAM = "Edit Care Team";
 }

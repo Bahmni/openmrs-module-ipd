@@ -51,6 +51,14 @@
 		<name>Get Medication Tasks</name>
 		<description>Allows to Get Medication Tasks</description>
 	</privilege>
+	<privilege>
+		<name>Get IPD Ward Patients</name>
+		<description>Allows to view the inpatient ward patient roster and summary</description>
+	</privilege>
+	<privilege>
+		<name>Edit Care Team</name>
+		<description>Allows to add or remove care team participants for a patient visit</description>
+	</privilege>
 	<activator>org.openmrs.module.ipd.api.IPDActivator</activator>
 
 	<packagesWithMappedClasses>org.openmrs.module.ipd.api.model</packagesWithMappedClasses>

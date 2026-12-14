@@ -1,10 +1,12 @@
 package org.openmrs.module.ipd.web.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.openmrs.api.context.Context;
 import org.openmrs.module.ipd.api.model.*;
 import org.openmrs.module.ipd.web.contract.IPDPatientDetailsResponse;
 import org.openmrs.module.ipd.web.contract.IPDWardPatientSummaryResponse;
 import org.openmrs.module.ipd.web.service.IPDWardService;
+import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.RestUtil;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
@@ -17,6 +19,7 @@ import java.text.ParseException;
 import java.util.List;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.OK;
 
 @Controller
@@ -35,6 +38,9 @@ public class IPDWardController extends BaseRestController {
     @ResponseBody
     public ResponseEntity<Object> getIPDWardPatientStats (@PathVariable("wardUuid") String wardUuid,
                                                           @RequestParam(value = "providerUuid") String providerUuid) throws ParseException {
+        if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
+            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
+        }
         WardPatientsSummary wardPatientsSummary = ipdWardService.getIPDWardPatientSummary(wardUuid, providerUuid);
         return new ResponseEntity<>(IPDWardPatientSummaryResponse.createFrom(wardPatientsSummary), OK);
     }
@@ -46,10 +52,13 @@ public class IPDWardController extends BaseRestController {
                                                            @RequestParam (value = "limit") Integer limit,
                                                     @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
         try {
+            if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
+            }
             IPDPatientDetails ipdPatientDetails = ipdWardService.getIPDPatientByWard(wardUuid,offset,limit,sortBy);
             return new ResponseEntity<>(IPDPatientDetailsResponse.createFrom(ipdPatientDetails), OK);
         } catch (Exception e) {
-            log.error("Runtime error while trying to create new schedule", e);
+            log.error("Runtime error while trying to fetch ward patients", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), BAD_REQUEST);
         }
     }
@@ -62,10 +71,13 @@ public class IPDWardController extends BaseRestController {
                                                                 @RequestParam (value = "limit") Integer limit,
                                                                 @RequestParam(value = "sortBy", required = false) String sortBy)  throws ParseException {
         try {
+            if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
+            }
             IPDPatientDetails ipdPatientDetails = ipdWardService.getIPDPatientsByWardAndProvider(wardUuid, providerUuid, offset, limit, sortBy);
             return new ResponseEntity<>(IPDPatientDetailsResponse.createFrom(ipdPatientDetails), OK);
         } catch (Exception e) {
-            log.error("Runtime error while trying to create new schedule", e);
+            log.error("Runtime error while trying to fetch ward patients for provider", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), BAD_REQUEST);
         }
     }
@@ -79,10 +91,13 @@ public class IPDWardController extends BaseRestController {
                                                        @RequestParam(value = "searchValue") String searchValue,
                                                        @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
         try {
+            if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
+            }
             IPDPatientDetails ipdPatientDetails = ipdWardService.searchIPDPatientsInWard(wardUuid,searchKeys,searchValue,offset,limit,sortBy);
             return new ResponseEntity<>(IPDPatientDetailsResponse.createFrom(ipdPatientDetails), OK);
         } catch (Exception e) {
-            log.error("Runtime error while trying to create new schedule", e);
+            log.error("Runtime error while trying to search ward patients", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), BAD_REQUEST);
         }
     }

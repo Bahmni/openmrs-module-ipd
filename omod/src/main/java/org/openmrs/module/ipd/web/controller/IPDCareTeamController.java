@@ -1,10 +1,12 @@
 package org.openmrs.module.ipd.web.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.openmrs.api.context.Context;
 import org.openmrs.module.ipd.api.model.CareTeam;
 import org.openmrs.module.ipd.web.contract.CareTeamRequest;
 import org.openmrs.module.ipd.web.contract.CareTeamResponse;
 import org.openmrs.module.ipd.web.service.IPDCareTeamService;
+import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.RestUtil;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.OK;
 
 
@@ -33,12 +36,15 @@ public class IPDCareTeamController extends BaseRestController {
 
     @RequestMapping(value = "/participants", method = RequestMethod.POST)
     @ResponseBody
-    public ResponseEntity<Object> createMedicationSchedule(@RequestBody CareTeamRequest careTeamRequest) {
+    public ResponseEntity<Object> saveCareTeamParticipants(@RequestBody CareTeamRequest careTeamRequest) {
         try {
+            if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_CARE_TEAM)) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.EDIT_CARE_TEAM), FORBIDDEN);
+            }
             CareTeam careTeam = ipdCareTeamService.saveCareTeamParticipants(careTeamRequest);
             return new ResponseEntity<>(CareTeamResponse.createFrom(careTeam), OK);
         } catch (Exception e) {
-            log.error("Runtime error while trying to create new schedule", e);
+            log.error("Runtime error while trying to save care team participants", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), BAD_REQUEST);
         }
     }
