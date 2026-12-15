@@ -52,6 +52,7 @@
 		<emrapi-omod.version>2.3.0</emrapi-omod.version>
 		<metadatamappingVersion>1.6.0</metadatamappingVersion>
 		<medicationAdminstrationVersion>3.0.0-SNAPSHOT</medicationAdminstrationVersion>
+		<bahmniCommonsVersion>3.0.0-SNAPSHOT</bahmniCommonsVersion>
 	</properties>
 
 	<build>
@@ -220,6 +221,14 @@
 				<artifactId>bahmni-emr-api</artifactId>
 				<version>${bahmniVersion}</version>
 				<scope>provided</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>org.bahmni.module</groupId>
+				<artifactId>bahmni-commons-api</artifactId>
+				<version>${bahmniCommonsVersion}</version>
+				<scope>provided</scope>
+				<type>jar</type>
 			</dependency>
 
 			<dependency>
