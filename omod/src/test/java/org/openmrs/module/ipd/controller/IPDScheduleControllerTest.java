@@ -84,7 +84,7 @@ public class IPDScheduleControllerTest {
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         assertTrue(response.getBody().toString().contains("not authenticated"));
-        verifyNoInteractions(ipdScheduleService);
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
     @Test

@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -66,7 +67,8 @@ public class IPDScheduleControllerTest {
         ResponseEntity<Object> response = controller.getSlotsForPatientsAndTime(patientUuids, startTime, endTime, null, null);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        verifyNoInteractions(ipdScheduleService);
+        assertTrue(response.getBody().toString().contains("not authenticated"));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
     @Test

@@ -133,6 +133,53 @@ public class IPDMedicationAdministrationControllerTest {
     }
 
     @Test
+    public void shouldReturnForbiddenForCreateScheduledMedicationAdministrationWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.createScheduledMedicationAdministration(
+                Collections.singletonList(new MedicationAdministrationRequest()));
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(medicationAdministrationFactory);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForCreateAdhocMedicationAdministrationWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.createAdhocMedicationAdministration(
+                new MedicationAdministrationRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(medicationAdministrationFactory);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForAddAmendmentNoteWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.addAmendmentNote(
+                MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationNoteRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForAcknowledgeMedicationAdministrationWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.APPROVE_AMEND_NOTE)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.acknowledgeMedicationAdministration(
+                MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationAcknowledgementRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(taskMapper);
+    }
+
+    @Test
     public void shouldReturnOkForUpdateAdhocMedicationAdministrationWhenUserHasPrivilege() {
         MedicationAdministrationRequest request = new MedicationAdministrationRequest();
         MedicationAdministration fhirMedicationAdministration = new MedicationAdministration();
