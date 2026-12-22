@@ -21,6 +21,7 @@ import java.util.List;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.OK;
+import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
 @Controller
 @RequestMapping(value = "/rest/" + RestConstants.VERSION_1 + "/ipd/wards")
@@ -38,6 +39,9 @@ public class IPDWardController extends BaseRestController {
     @ResponseBody
     public ResponseEntity<Object> getIPDWardPatientStats (@PathVariable("wardUuid") String wardUuid,
                                                           @RequestParam(value = "providerUuid") String providerUuid) throws ParseException {
+        if (!Context.isAuthenticated()) {
+            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+        }
         if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
         }
@@ -52,6 +56,9 @@ public class IPDWardController extends BaseRestController {
                                                            @RequestParam (value = "limit") Integer limit,
                                                     @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
             }
@@ -71,6 +78,9 @@ public class IPDWardController extends BaseRestController {
                                                                 @RequestParam (value = "limit") Integer limit,
                                                                 @RequestParam(value = "sortBy", required = false) String sortBy)  throws ParseException {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
             }
@@ -91,6 +101,9 @@ public class IPDWardController extends BaseRestController {
                                                        @RequestParam(value = "searchValue") String searchValue,
                                                        @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
             }

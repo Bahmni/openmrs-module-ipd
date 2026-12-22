@@ -50,12 +50,23 @@ public class IPDScheduleControllerTest {
         contextMock = mockStatic(Context.class);
         contextMock.when(Context::getUserContext).thenReturn(userContext);
         contextMock.when(Context::getAdministrationService).thenReturn(administrationService);
+        contextMock.when(Context::isAuthenticated).thenReturn(true);
         controller = new IPDScheduleController(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
     @After
     public void tearDown() {
         contextMock.close();
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForPatientsMedicationSummaryWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getSlotsForPatientsAndTime(patientUuids, startTime, endTime, null, null);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        verifyNoInteractions(ipdScheduleService);
     }
 
     @Test

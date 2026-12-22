@@ -53,12 +53,54 @@ public class IPDWardControllerTest {
         contextMock = mockStatic(Context.class);
         contextMock.when(Context::getUserContext).thenReturn(userContext);
         contextMock.when(Context::getAdministrationService).thenReturn(administrationService);
+        contextMock.when(Context::isAuthenticated).thenReturn(true);
         lenient().when(administrationService.getGlobalProperty(anyString(), anyString())).thenReturn(null);
     }
 
     @After
     public void tearDown() {
         contextMock.close();
+    }
+
+    @Test
+    public void getIPDWardPatientStats_whenNotAuthenticated_returnsUnauthorized() throws Exception {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getIPDWardPatientStats(WARD_UUID, PROVIDER_UUID);
+
+        assertUnauthorized(response);
+        verifyNoInteractions(ipdWardService);
+    }
+
+    @Test
+    public void getIPDWardPatient_whenNotAuthenticated_returnsUnauthorized() throws Exception {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getIPDWardPatient(WARD_UUID, 0, 10, null);
+
+        assertUnauthorized(response);
+        verifyNoInteractions(ipdWardService);
+    }
+
+    @Test
+    public void getIPDWardPatientsForProvider_whenNotAuthenticated_returnsUnauthorized() throws Exception {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getIPDWardPatientsForProvider(WARD_UUID, PROVIDER_UUID, 0, 10, null);
+
+        assertUnauthorized(response);
+        verifyNoInteractions(ipdWardService);
+    }
+
+    @Test
+    public void searchIPDWardPatient_whenNotAuthenticated_returnsUnauthorized() throws Exception {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.searchIPDWardPatient(WARD_UUID, 0, 10,
+                Collections.singletonList("patientName"), "Jane", null);
+
+        assertUnauthorized(response);
+        verifyNoInteractions(ipdWardService);
     }
 
     @Test
@@ -129,5 +171,10 @@ public class IPDWardControllerTest {
     private void assertForbidden(ResponseEntity<Object> response) {
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         assertTrue(response.getBody().toString().contains(PrivilegeConstants.GET_IPD_WARD_PATIENTS));
+    }
+
+    private void assertUnauthorized(ResponseEntity<Object> response) {
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains("not authenticated"));
     }
 }

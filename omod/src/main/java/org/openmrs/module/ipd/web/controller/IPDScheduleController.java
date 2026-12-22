@@ -38,6 +38,7 @@ import static org.openmrs.module.ipd.api.util.DateTimeUtil.convertEpocUTCToLocal
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
+import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
 @Controller
 @RequestMapping(value = "/rest/" + RestConstants.VERSION_1 + "/ipd/schedule")
@@ -150,6 +151,9 @@ public class IPDScheduleController extends BaseRestController {
                                                              @RequestParam(value = "includePreviousSlot",required = false) Boolean includePreviousSlot,
                                                              @RequestParam(value = "includeSlotDuration",required = false) Boolean includeSlotDuration) {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS) || !Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS + ", " + PrivilegeConstants.GET_MEDICATION_TASKS), FORBIDDEN);
             }

@@ -52,6 +52,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
     @ResponseBody
     public ResponseEntity<Object> createScheduledMedicationAdministration(@RequestBody List<MedicationAdministrationRequest> medicationAdministrationRequestList) {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION), FORBIDDEN);
             }
@@ -71,6 +74,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
     @ResponseBody
     public ResponseEntity<Object> createAdhocMedicationAdministration(@RequestBody MedicationAdministrationRequest medicationAdministrationRequest) {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS), FORBIDDEN);
             }
@@ -89,6 +95,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
             @PathVariable("medicationAdministrationUuid") String medicationAdministrationUuid,
             @RequestBody MedicationAdministrationRequest medicationAdministrationRequest) {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS), FORBIDDEN);
             }
@@ -106,6 +115,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
             @PathVariable("uuid") String medicationAdministrationUuid,
             @RequestBody MedicationAdministrationNoteRequest noteRequest) {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION), FORBIDDEN);
             }
@@ -126,6 +138,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
             @PathVariable("uuid") String medicationAdministrationUuid,
             @RequestBody MedicationAdministrationAcknowledgementRequest ackRequest) {
         try {
+            if (!Context.isAuthenticated()) {
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.APPROVE_AMEND_NOTE)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege: " + PrivilegeConstants.APPROVE_AMEND_NOTE), FORBIDDEN);
             }
