@@ -55,10 +55,10 @@ public class IPDWardController extends BaseRestController {
                                                            @RequestParam(value = "offset") Integer offset,
                                                            @RequestParam (value = "limit") Integer limit,
                                                     @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
+        if (!Context.isAuthenticated()) {
+            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+        }
         try {
-            if (!Context.isAuthenticated()) {
-                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
-            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
             }
@@ -77,10 +77,10 @@ public class IPDWardController extends BaseRestController {
                                                                 @RequestParam(value = "offset") Integer offset,
                                                                 @RequestParam (value = "limit") Integer limit,
                                                                 @RequestParam(value = "sortBy", required = false) String sortBy)  throws ParseException {
+        if (!Context.isAuthenticated()) {
+            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+        }
         try {
-            if (!Context.isAuthenticated()) {
-                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
-            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
             }
@@ -100,10 +100,10 @@ public class IPDWardController extends BaseRestController {
                                                        @RequestParam(value = "searchKeys") List<String> searchKeys,
                                                        @RequestParam(value = "searchValue") String searchValue,
                                                        @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
+        if (!Context.isAuthenticated()) {
+            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+        }
         try {
-            if (!Context.isAuthenticated()) {
-                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
-            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
             }

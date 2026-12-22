@@ -38,10 +38,10 @@ public class IPDCareTeamController extends BaseRestController {
     @RequestMapping(value = "/participants", method = RequestMethod.POST)
     @ResponseBody
     public ResponseEntity<Object> saveCareTeamParticipants(@RequestBody CareTeamRequest careTeamRequest) {
+        if (!Context.isAuthenticated()) {
+            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+        }
         try {
-            if (!Context.isAuthenticated()) {
-                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
-            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_CARE_TEAM)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.EDIT_CARE_TEAM), FORBIDDEN);
             }

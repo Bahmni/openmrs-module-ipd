@@ -150,10 +150,10 @@ public class IPDScheduleController extends BaseRestController {
                                                              @RequestParam(value = "endTime") Long endTime,
                                                              @RequestParam(value = "includePreviousSlot",required = false) Boolean includePreviousSlot,
                                                              @RequestParam(value = "includeSlotDuration",required = false) Boolean includeSlotDuration) {
+        if (!Context.isAuthenticated()) {
+            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+        }
         try {
-            if (!Context.isAuthenticated()) {
-                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
-            }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS) || !Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS + ", " + PrivilegeConstants.GET_MEDICATION_TASKS), FORBIDDEN);
             }
