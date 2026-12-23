@@ -20,6 +20,7 @@ import org.openmrs.module.ipd.web.factory.MedicationAdministrationFactory;
 import org.openmrs.module.ipd.web.service.IPDMedicationAdministrationService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
@@ -69,6 +70,7 @@ public class IPDMedicationAdministrationControllerTest {
                 Collections.singletonList(new MedicationAdministrationRequest()));
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(medicationAdministrationFactory);
     }
@@ -81,6 +83,7 @@ public class IPDMedicationAdministrationControllerTest {
                 new MedicationAdministrationRequest());
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(medicationAdministrationFactory);
     }
@@ -93,6 +96,7 @@ public class IPDMedicationAdministrationControllerTest {
                 MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationRequest());
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(medicationAdministrationFactory);
     }
@@ -105,6 +109,7 @@ public class IPDMedicationAdministrationControllerTest {
                 MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationNoteRequest());
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         verifyNoInteractions(ipdMedicationAdministrationService);
     }
 
@@ -116,6 +121,7 @@ public class IPDMedicationAdministrationControllerTest {
                 MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationAcknowledgementRequest());
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(taskMapper);
     }

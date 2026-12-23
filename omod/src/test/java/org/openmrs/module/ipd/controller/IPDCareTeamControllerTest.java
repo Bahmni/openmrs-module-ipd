@@ -17,6 +17,7 @@ import org.openmrs.module.ipd.web.controller.IPDCareTeamController;
 import org.openmrs.module.ipd.web.service.IPDCareTeamService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
@@ -70,6 +71,7 @@ public class IPDCareTeamControllerTest {
         ResponseEntity<Object> response = controller.saveCareTeamParticipants(request);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         assertTrue(response.getBody().toString().contains("not authenticated"));
         verifyNoInteractions(ipdCareTeamService);
     }

@@ -13,6 +13,7 @@ import org.openmrs.api.context.UserContext;
 import org.openmrs.module.ipd.web.service.IPDVisitService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.Assert.assertEquals;
@@ -54,6 +55,7 @@ public class IPDVisitControllerTest {
         ResponseEntity<Object> response = controller.getVisitWiseMedications(VISIT_UUID, null);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         assertTrue(response.getBody().toString().contains("not authenticated"));
         verifyNoInteractions(ipdVisitService);
     }

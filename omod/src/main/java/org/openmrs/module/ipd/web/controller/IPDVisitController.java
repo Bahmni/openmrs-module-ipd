@@ -14,6 +14,7 @@ import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.RestUtil;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +45,9 @@ public class IPDVisitController extends BaseRestController {
             @PathVariable("visitUuid") String visitUuid,
             @RequestParam(value = "includes", required = false) List<String> includes) throws ParseException {
             if (!Context.isAuthenticated()) {
-                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), UNAUTHORIZED);
+                HttpHeaders responseHeaders = new HttpHeaders();
+                responseHeaders.add(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"OpenMRS\"");
+                return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), responseHeaders, UNAUTHORIZED);
             }
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS) || !Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS + ", " + PrivilegeConstants.GET_MEDICATION_TASKS), FORBIDDEN);

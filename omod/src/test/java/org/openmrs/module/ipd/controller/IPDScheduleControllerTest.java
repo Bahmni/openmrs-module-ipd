@@ -17,6 +17,7 @@ import org.openmrs.module.ipd.web.controller.IPDScheduleController;
 import org.openmrs.module.ipd.web.service.IPDScheduleService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDateTime;
@@ -83,6 +84,7 @@ public class IPDScheduleControllerTest {
                 Collections.singletonList("patient-uuid"), START_TIME, END_TIME, false, false);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         assertTrue(response.getBody().toString().contains("not authenticated"));
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }

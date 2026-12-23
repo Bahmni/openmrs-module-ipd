@@ -17,6 +17,7 @@ import org.openmrs.module.ipd.web.contract.ScheduleMedicationRequest;
 import org.openmrs.module.ipd.web.service.IPDScheduleService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
@@ -68,6 +69,7 @@ public class IPDScheduleControllerTest {
         ResponseEntity<Object> response = controller.createMedicationSchedule(new ScheduleMedicationRequest());
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         assertTrue(response.getBody().toString().contains("not authenticated"));
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
@@ -79,6 +81,7 @@ public class IPDScheduleControllerTest {
         ResponseEntity<Object> response = controller.updateMedicationSchedule(new ScheduleMedicationRequest());
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         assertTrue(response.getBody().toString().contains("not authenticated"));
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
@@ -90,6 +93,7 @@ public class IPDScheduleControllerTest {
         ResponseEntity<Object> response = controller.getMedicationSlotsByDate("patient-uuid", startTime, endTime, null, null);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         assertTrue(response.getBody().toString().contains("not authenticated"));
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
@@ -101,6 +105,7 @@ public class IPDScheduleControllerTest {
         ResponseEntity<Object> response = controller.getMedicationSlotsByOrderUuids("patient-uuid", null, null);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         assertTrue(response.getBody().toString().contains("not authenticated"));
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
@@ -112,6 +117,7 @@ public class IPDScheduleControllerTest {
         ResponseEntity<Object> response = controller.getSlotsForPatientsAndTime(patientUuids, startTime, endTime, null, null);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
         assertTrue(response.getBody().toString().contains("not authenticated"));
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
