@@ -15,6 +15,7 @@
     <context:component-scan base-package="org.openmrs.module.ipd.web.mapper"/>
     <context:component-scan base-package="org.openmrs.module.ipd.web.postprocessor"/>
     <context:component-scan base-package="org.openmrs.module.ipd.fhir"/>
+    <context:component-scan base-package="org.openmrs.module.ipd.api.configuration"/>
     <context:property-placeholder location="classpath:application.properties"/>
 
     <!-- DAO Beans -->

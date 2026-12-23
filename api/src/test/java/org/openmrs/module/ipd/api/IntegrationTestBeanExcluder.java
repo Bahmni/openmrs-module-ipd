@@ -37,6 +37,7 @@ public class IntegrationTestBeanExcluder implements BeanFactoryPostProcessor {
             "emrapi-api",
             "bahmnicore-api",
             "bahmni-emr-api",
+            "bahmni-commons-api",
             "bahmni-mapping",
             "metadatamapping-api",
             "obs-relationship"
