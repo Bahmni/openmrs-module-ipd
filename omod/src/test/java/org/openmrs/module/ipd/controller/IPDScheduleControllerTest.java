@@ -17,6 +17,7 @@ import org.openmrs.module.ipd.web.controller.IPDScheduleController;
 import org.openmrs.module.ipd.web.service.IPDScheduleService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDateTime;
@@ -66,12 +67,26 @@ public class IPDScheduleControllerTest {
         contextMock = mockStatic(Context.class);
         contextMock.when(Context::getUserContext).thenReturn(userContext);
         contextMock.when(Context::getAdministrationService).thenReturn(administrationService);
+        contextMock.when(Context::isAuthenticated).thenReturn(true);
         lenient().when(administrationService.getGlobalProperty(anyString(), anyString())).thenReturn(null);
     }
 
     @After
     public void tearDown() {
         contextMock.close();
+    }
+
+    @Test
+    public void getSlotsForPatientsAndTime_whenNotAuthenticated_returnsUnauthorized() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getSlotsForPatientsAndTime(
+                Collections.singletonList("patient-uuid"), START_TIME, END_TIME, false, false);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
+        assertTrue(response.getBody().toString().contains("not authenticated"));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
     @Test

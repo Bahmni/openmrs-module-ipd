@@ -17,6 +17,7 @@ import org.openmrs.module.ipd.web.controller.IPDCareTeamController;
 import org.openmrs.module.ipd.web.service.IPDCareTeamService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
@@ -53,12 +54,26 @@ public class IPDCareTeamControllerTest {
         contextMock = mockStatic(Context.class);
         contextMock.when(Context::getUserContext).thenReturn(userContext);
         contextMock.when(Context::getAdministrationService).thenReturn(administrationService);
+        contextMock.when(Context::isAuthenticated).thenReturn(true);
         lenient().when(administrationService.getGlobalProperty(anyString(), anyString())).thenReturn(null);
     }
 
     @After
     public void tearDown() {
         contextMock.close();
+    }
+
+    @Test
+    public void saveCareTeamParticipants_whenNotAuthenticated_returnsUnauthorized() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+        CareTeamRequest request = new CareTeamRequest(PATIENT_UUID, Collections.emptyList());
+
+        ResponseEntity<Object> response = controller.saveCareTeamParticipants(request);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
+        assertTrue(response.getBody().toString().contains("not authenticated"));
+        verifyNoInteractions(ipdCareTeamService);
     }
 
     @Test
