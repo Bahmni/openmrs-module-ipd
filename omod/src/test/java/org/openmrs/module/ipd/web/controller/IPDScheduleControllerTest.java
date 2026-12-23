@@ -13,6 +13,7 @@ import org.openmrs.api.VisitService;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
 import org.openmrs.module.ipd.api.service.ScheduleService;
+import org.openmrs.module.ipd.web.contract.ScheduleMedicationRequest;
 import org.openmrs.module.ipd.web.service.IPDScheduleService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
@@ -58,6 +59,50 @@ public class IPDScheduleControllerTest {
     @After
     public void tearDown() {
         contextMock.close();
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForCreateMedicationScheduleWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.createMedicationSchedule(new ScheduleMedicationRequest());
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains("not authenticated"));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForUpdateMedicationScheduleWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.updateMedicationSchedule(new ScheduleMedicationRequest());
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains("not authenticated"));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForGetMedicationSlotsByDateWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getMedicationSlotsByDate("patient-uuid", startTime, endTime, null, null);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains("not authenticated"));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForGetMedicationSlotsByOrderUuidsWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getMedicationSlotsByOrderUuids("patient-uuid", null, null);
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains("not authenticated"));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
     @Test
