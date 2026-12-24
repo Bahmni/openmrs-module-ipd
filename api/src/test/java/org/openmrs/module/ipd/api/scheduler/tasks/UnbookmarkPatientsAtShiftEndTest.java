@@ -2,6 +2,9 @@ package org.openmrs.module.ipd.api.scheduler.tasks;
 
 import org.junit.Test;
 import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.*;
@@ -154,7 +157,37 @@ public class UnbookmarkPatientsAtShiftEndTest {
         assertEquals("Should return empty list for malformed JSON", 0, shiftTimes.size());
     }
 
+    @Test
+    public void shouldDetectMidnightShiftEndAtScheduledExecutionTime() throws Exception {
+        List<String> shiftEndTimes = Collections.singletonList("00:00");
+
+        // The task is scheduled one minute before the shift end, i.e. at 23:59 for a 00:00 shift end.
+        assertTrue("23:59 is one minute before 00:00", invokeIsShiftEndTime(shiftEndTimes, 23, 59));
+        assertTrue("00:00 is the shift end", invokeIsShiftEndTime(shiftEndTimes, 0, 0));
+        assertTrue("00:01 is one minute after 00:00", invokeIsShiftEndTime(shiftEndTimes, 0, 1));
+        assertFalse("23:58 is two minutes before 00:00", invokeIsShiftEndTime(shiftEndTimes, 23, 58));
+    }
+
+    @Test
+    public void shouldDetectShiftEndWithinBufferOnly() throws Exception {
+        List<String> shiftEndTimes = Arrays.asList("08:00", "16:00");
+
+        assertTrue(invokeIsShiftEndTime(shiftEndTimes, 7, 59));
+        assertTrue(invokeIsShiftEndTime(shiftEndTimes, 16, 1));
+        assertFalse(invokeIsShiftEndTime(shiftEndTimes, 12, 0));
+        assertFalse(invokeIsShiftEndTime(Collections.singletonList("23:59"), 0, 1));
+    }
+
     // Reflection helper methods
+    private boolean invokeIsShiftEndTime(List<String> shiftEndTimes, int hour, int minute) throws Exception {
+        Calendar now = Calendar.getInstance();
+        now.set(Calendar.HOUR_OF_DAY, hour);
+        now.set(Calendar.MINUTE, minute);
+        Method method = UnbookmarkPatientsAtShiftEnd.class.getDeclaredMethod("isShiftEndTime", List.class, Calendar.class);
+        method.setAccessible(true);
+        return (Boolean) method.invoke(task, shiftEndTimes, now);
+    }
+
     private List<String> invokeParseShiftEndTimes(String json) throws Exception {
         Method method = UnbookmarkPatientsAtShiftEnd.class.getDeclaredMethod("parseShiftEndTimes", String.class);
         method.setAccessible(true);
