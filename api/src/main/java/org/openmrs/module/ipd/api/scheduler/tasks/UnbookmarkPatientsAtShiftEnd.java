@@ -36,6 +36,7 @@ public class UnbookmarkPatientsAtShiftEnd extends AbstractTask {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final String SHIFT_DETAILS_GP = "ipd.shiftDetails";
     private static final int EXECUTION_BUFFER_MINUTES = 1;
+    private static final int MINUTES_PER_DAY = 24 * 60;
 
     @Override
     public void execute() {
@@ -90,13 +91,18 @@ public class UnbookmarkPatientsAtShiftEnd extends AbstractTask {
     }
 
     private boolean isShiftEndTime(List<String> times) {
+        return isShiftEndTime(times, Calendar.getInstance());
+    }
+
+    private boolean isShiftEndTime(List<String> times, Calendar now) {
         try {
-            Calendar now = Calendar.getInstance();
             int nowMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
             for (String t : times) {
                 int shiftEndMinutes = timeStringToMinutes(t);
                 if (shiftEndMinutes != -1) {
-                    if (Math.abs(shiftEndMinutes - nowMinutes) <= EXECUTION_BUFFER_MINUTES) {
+                    // Compare on a 24-hour clock so 23:59 is one minute before a 00:00 shift end.
+                    int difference = Math.abs(shiftEndMinutes - nowMinutes);
+                    if (Math.min(difference, MINUTES_PER_DAY - difference) <= EXECUTION_BUFFER_MINUTES) {
                         return true;
                     }
                 }
