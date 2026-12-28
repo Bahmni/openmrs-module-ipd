@@ -6,6 +6,7 @@ import org.openmrs.Patient;
 import org.openmrs.Visit;
 import org.openmrs.api.PatientService;
 import org.openmrs.api.VisitService;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.ipd.api.model.Schedule;
 import org.openmrs.module.ipd.api.model.ServiceType;
@@ -60,6 +61,9 @@ public class IPDScheduleController extends BaseRestController {
     @RequestMapping(value = "type/medication", method = RequestMethod.POST)
     @ResponseBody
     public ResponseEntity<Object> createMedicationSchedule(@RequestBody ScheduleMedicationRequest scheduleMedicationRequest) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.EDIT_MEDICATION_TASKS), FORBIDDEN);
@@ -75,6 +79,9 @@ public class IPDScheduleController extends BaseRestController {
     @RequestMapping(value = "type/medication/edit", method = RequestMethod.POST)
     @ResponseBody
     public ResponseEntity<Object> updateMedicationSchedule(@RequestBody ScheduleMedicationRequest scheduleMedicationRequest) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.EDIT_MEDICATION_TASKS), FORBIDDEN);
@@ -93,6 +100,9 @@ public class IPDScheduleController extends BaseRestController {
                                                            @RequestParam(value = "startTime") Long startTime, @RequestParam(value = "endTime") Long endTime,
                                                            @RequestParam(value = "visitUuid",required = false) String visitUuid,
                                                            @RequestParam(value = "view", required = false) String view) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS) || !Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS+", "+PrivilegeConstants.GET_MEDICATION_TASKS), FORBIDDEN);
@@ -118,6 +128,9 @@ public class IPDScheduleController extends BaseRestController {
     public ResponseEntity<Object> getMedicationSlotsByOrderUuids(@RequestParam(value = "patientUuid") String patientUuid,
                                                                  @RequestParam(value = "serviceType", required = false) ServiceType serviceType,
                                                                  @RequestParam(value = "orderUuids", required = false) List<String> orderUuids) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS) || !Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS+" "+PrivilegeConstants.GET_MEDICATION_TASKS), FORBIDDEN);
@@ -149,6 +162,9 @@ public class IPDScheduleController extends BaseRestController {
                                                              @RequestParam(value = "endTime") Long endTime,
                                                              @RequestParam(value = "includePreviousSlot",required = false) Boolean includePreviousSlot,
                                                              @RequestParam(value = "includeSlotDuration",required = false) Boolean includeSlotDuration) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS) || !Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS + ", " + PrivilegeConstants.GET_MEDICATION_TASKS), FORBIDDEN);

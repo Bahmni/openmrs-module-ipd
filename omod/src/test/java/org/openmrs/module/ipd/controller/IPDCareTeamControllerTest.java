@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.openmrs.Patient;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
@@ -22,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
@@ -53,12 +55,24 @@ public class IPDCareTeamControllerTest {
         contextMock = mockStatic(Context.class);
         contextMock.when(Context::getUserContext).thenReturn(userContext);
         contextMock.when(Context::getAdministrationService).thenReturn(administrationService);
+        contextMock.when(Context::isAuthenticated).thenReturn(true);
         lenient().when(administrationService.getGlobalProperty(anyString(), anyString())).thenReturn(null);
     }
 
     @After
     public void tearDown() {
         contextMock.close();
+    }
+
+    @Test
+    public void saveCareTeamParticipants_whenNotAuthenticated_returnsUnauthorized() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+        CareTeamRequest request = new CareTeamRequest(PATIENT_UUID, Collections.emptyList());
+
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.saveCareTeamParticipants(request));
+        assertEquals("User is not authenticated", ex.getMessage());
+        verifyNoInteractions(ipdCareTeamService);
     }
 
     @Test

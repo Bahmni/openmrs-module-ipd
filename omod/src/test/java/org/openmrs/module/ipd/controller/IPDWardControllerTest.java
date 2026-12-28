@@ -3,10 +3,12 @@ package org.openmrs.module.ipd.controller;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
@@ -21,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
@@ -53,12 +56,45 @@ public class IPDWardControllerTest {
         contextMock = mockStatic(Context.class);
         contextMock.when(Context::getUserContext).thenReturn(userContext);
         contextMock.when(Context::getAdministrationService).thenReturn(administrationService);
+        contextMock.when(Context::isAuthenticated).thenReturn(true);
         lenient().when(administrationService.getGlobalProperty(anyString(), anyString())).thenReturn(null);
     }
 
     @After
     public void tearDown() {
         contextMock.close();
+    }
+
+    @Test
+    public void getIPDWardPatientStats_whenNotAuthenticated_returnsUnauthorized() throws Exception {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        assertUnauthorized(() -> controller.getIPDWardPatientStats(WARD_UUID, PROVIDER_UUID));
+        verifyNoInteractions(ipdWardService);
+    }
+
+    @Test
+    public void getIPDWardPatient_whenNotAuthenticated_returnsUnauthorized() throws Exception {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        assertUnauthorized(() -> controller.getIPDWardPatient(WARD_UUID, 0, 10, null));
+        verifyNoInteractions(ipdWardService);
+    }
+
+    @Test
+    public void getIPDWardPatientsForProvider_whenNotAuthenticated_returnsUnauthorized() throws Exception {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        assertUnauthorized(() -> controller.getIPDWardPatientsForProvider(WARD_UUID, PROVIDER_UUID, 0, 10, null));
+        verifyNoInteractions(ipdWardService);
+    }
+
+    @Test
+    public void searchIPDWardPatient_whenNotAuthenticated_returnsUnauthorized() throws Exception {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        assertUnauthorized(() -> controller.searchIPDWardPatient(WARD_UUID, 0, 10, Collections.singletonList("patientName"), "Jane", null));
+        verifyNoInteractions(ipdWardService);
     }
 
     @Test
@@ -129,5 +165,10 @@ public class IPDWardControllerTest {
     private void assertForbidden(ResponseEntity<Object> response) {
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         assertTrue(response.getBody().toString().contains(PrivilegeConstants.GET_IPD_WARD_PATIENTS));
+    }
+
+    private void assertUnauthorized(ThrowingRunnable call) {
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class, call);
+        assertEquals("User is not authenticated", ex.getMessage());
     }
 }

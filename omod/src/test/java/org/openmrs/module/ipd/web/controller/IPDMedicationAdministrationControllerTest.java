@@ -8,10 +8,13 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
 import org.openmrs.module.fhirExtension.web.mapper.TaskMapper;
+import org.openmrs.module.ipd.web.contract.MedicationAdministrationAcknowledgementRequest;
+import org.openmrs.module.ipd.web.contract.MedicationAdministrationNoteRequest;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationRequest;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationResponse;
 import org.openmrs.module.ipd.web.factory.MedicationAdministrationFactory;
@@ -20,7 +23,10 @@ import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Collections;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
@@ -47,6 +53,7 @@ public class IPDMedicationAdministrationControllerTest {
         contextMock = mockStatic(Context.class);
         contextMock.when(Context::getUserContext).thenReturn(userContext);
         contextMock.when(Context::getAdministrationService).thenReturn(administrationService);
+        contextMock.when(Context::isAuthenticated).thenReturn(true);
         controller = new IPDMedicationAdministrationController(
                 ipdMedicationAdministrationService, medicationAdministrationFactory, taskMapper);
     }
@@ -54,6 +61,60 @@ public class IPDMedicationAdministrationControllerTest {
     @After
     public void tearDown() {
         contextMock.close();
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForCreateScheduledMedicationAdministrationWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.createScheduledMedicationAdministration(Collections.singletonList(new MedicationAdministrationRequest())));
+        assertEquals("User is not authenticated", ex.getMessage());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(medicationAdministrationFactory);
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForCreateAdhocMedicationAdministrationWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.createAdhocMedicationAdministration(new MedicationAdministrationRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(medicationAdministrationFactory);
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForUpdateAdhocMedicationAdministrationWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.updateAdhocMedicationAdministration(MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(medicationAdministrationFactory);
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForAddAmendmentNoteWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.addAmendmentNote(MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationNoteRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+    }
+
+    @Test
+    public void shouldReturnUnauthorizedForAcknowledgeMedicationAdministrationWhenNotAuthenticated() {
+        contextMock.when(Context::isAuthenticated).thenReturn(false);
+
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.acknowledgeMedicationAdministration(MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationAcknowledgementRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(taskMapper);
     }
 
     @Test
@@ -66,6 +127,53 @@ public class IPDMedicationAdministrationControllerTest {
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(medicationAdministrationFactory);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForCreateScheduledMedicationAdministrationWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.createScheduledMedicationAdministration(
+                Collections.singletonList(new MedicationAdministrationRequest()));
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(medicationAdministrationFactory);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForCreateAdhocMedicationAdministrationWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.createAdhocMedicationAdministration(
+                new MedicationAdministrationRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(medicationAdministrationFactory);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForAddAmendmentNoteWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.addAmendmentNote(
+                MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationNoteRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForAcknowledgeMedicationAdministrationWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.APPROVE_AMEND_NOTE)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.acknowledgeMedicationAdministration(
+                MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationAcknowledgementRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verifyNoInteractions(ipdMedicationAdministrationService);
+        verifyNoInteractions(taskMapper);
     }
 
     @Test

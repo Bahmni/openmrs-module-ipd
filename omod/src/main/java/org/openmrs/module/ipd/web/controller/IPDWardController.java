@@ -1,6 +1,7 @@
 package org.openmrs.module.ipd.web.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.ipd.api.model.*;
 import org.openmrs.module.ipd.web.contract.IPDPatientDetailsResponse;
@@ -38,6 +39,9 @@ public class IPDWardController extends BaseRestController {
     @ResponseBody
     public ResponseEntity<Object> getIPDWardPatientStats (@PathVariable("wardUuid") String wardUuid,
                                                           @RequestParam(value = "providerUuid") String providerUuid) throws ParseException {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
         }
@@ -51,6 +55,9 @@ public class IPDWardController extends BaseRestController {
                                                            @RequestParam(value = "offset") Integer offset,
                                                            @RequestParam (value = "limit") Integer limit,
                                                     @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
@@ -70,6 +77,9 @@ public class IPDWardController extends BaseRestController {
                                                                 @RequestParam(value = "offset") Integer offset,
                                                                 @RequestParam (value = "limit") Integer limit,
                                                                 @RequestParam(value = "sortBy", required = false) String sortBy)  throws ParseException {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
@@ -90,6 +100,9 @@ public class IPDWardController extends BaseRestController {
                                                        @RequestParam(value = "searchKeys") List<String> searchKeys,
                                                        @RequestParam(value = "searchValue") String searchValue,
                                                        @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);

@@ -2,6 +2,7 @@ package org.openmrs.module.ipd.web.controller;
 
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.MedicationAdministration;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.fhirExtension.model.Task;
 import org.openmrs.module.fhirExtension.web.mapper.TaskMapper;
@@ -51,6 +52,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
     @RequestMapping(value = "/scheduledMedicationAdministrations", method = RequestMethod.POST)
     @ResponseBody
     public ResponseEntity<Object> createScheduledMedicationAdministration(@RequestBody List<MedicationAdministrationRequest> medicationAdministrationRequestList) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION), FORBIDDEN);
@@ -70,6 +74,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
     @RequestMapping(value = "/adhocMedicationAdministrations", method = RequestMethod.POST)
     @ResponseBody
     public ResponseEntity<Object> createAdhocMedicationAdministration(@RequestBody MedicationAdministrationRequest medicationAdministrationRequest) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS), FORBIDDEN);
@@ -88,6 +95,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
     public ResponseEntity<Object> updateAdhocMedicationAdministration(
             @PathVariable("medicationAdministrationUuid") String medicationAdministrationUuid,
             @RequestBody MedicationAdministrationRequest medicationAdministrationRequest) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege(s) " + PrivilegeConstants.EDIT_ADHOC_MEDICATION_TASKS), FORBIDDEN);
@@ -105,6 +115,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
     public ResponseEntity<Object> addAmendmentNote(
             @PathVariable("uuid") String medicationAdministrationUuid,
             @RequestBody MedicationAdministrationNoteRequest noteRequest) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.EDIT_MEDICATION_ADMINISTRATION), FORBIDDEN);
@@ -125,6 +138,9 @@ public class IPDMedicationAdministrationController extends BaseRestController {
     public ResponseEntity<Object> acknowledgeMedicationAdministration(
             @PathVariable("uuid") String medicationAdministrationUuid,
             @RequestBody MedicationAdministrationAcknowledgementRequest ackRequest) {
+        if (!Context.isAuthenticated()) {
+            throw new APIAuthenticationException("User is not authenticated");
+        }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.APPROVE_AMEND_NOTE)) {
                 return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege: " + PrivilegeConstants.APPROVE_AMEND_NOTE), FORBIDDEN);
