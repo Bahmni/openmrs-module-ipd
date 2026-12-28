@@ -3,11 +3,11 @@ package org.openmrs.module.ipd.web.contract;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
-import org.openmrs.module.ipd.api.model.MedicationAdministration;
 import org.openmrs.module.ipd.api.model.Slot;
 import org.openmrs.module.ipd.web.model.DrugOrderSchedule;
 import org.openmrs.module.ipd.web.model.StageScheduleStatus;
 import org.openmrs.module.ipd.web.service.impl.SlotTimeCreationService;
+import org.openmrs.module.medicationadministration.model.MedicationAdministration;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;

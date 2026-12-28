@@ -7,10 +7,10 @@ import java.util.Collections;
 import java.util.HashSet;
 
 import org.junit.Test;
-import org.openmrs.module.ipd.api.model.MedicationAdministration;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationNoteRequest;
 import org.openmrs.module.ipd.web.contract.MedicationAdministrationRequest;
+import org.openmrs.module.medicationadministration.model.MedicationAdministration;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
 
 public class MedicationAdministrationFactoryTest {
 

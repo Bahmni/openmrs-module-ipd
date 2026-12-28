@@ -5,10 +5,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.openmrs.DrugOrder;
-import org.openmrs.module.ipd.api.model.MedicationAdministration;
 import org.openmrs.module.ipd.api.model.Slot;
 import org.openmrs.module.ipd.web.contract.ScheduleMedicationRequest;
 import org.openmrs.module.ipd.web.model.StageScheduleStatus;
+import org.openmrs.module.medicationadministration.model.MedicationAdministration;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;

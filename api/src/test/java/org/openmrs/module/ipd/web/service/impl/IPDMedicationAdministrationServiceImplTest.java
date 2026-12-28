@@ -21,16 +21,11 @@ import org.openmrs.api.AdministrationService;
 import org.openmrs.api.APIException;
 import org.openmrs.api.ConceptService;
 import org.openmrs.api.ProviderService;
-import org.openmrs.module.fhir2.apiext.FhirMedicationAdministrationService;
-import org.openmrs.module.fhir2.apiext.dao.FhirMedicationAdministrationDao;
-import org.openmrs.module.fhir2.apiext.translators.MedicationAdministrationTranslator;
 import org.openmrs.module.fhir2.model.FhirReference;
 import org.openmrs.module.fhir2.model.FhirTask;
 import org.openmrs.module.fhirExtension.model.Task;
 import org.openmrs.module.fhirExtension.model.TaskSearchRequest;
 import org.openmrs.module.fhirExtension.service.TaskService;
-import org.openmrs.module.ipd.api.model.MedicationAdministration;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
 import org.openmrs.module.ipd.api.service.ScheduleService;
 import org.openmrs.module.ipd.api.service.SlotService;
 import org.openmrs.module.ipd.api.translators.MedicationAdministrationToSlotStatusTranslator;
@@ -40,6 +35,11 @@ import org.openmrs.module.ipd.web.factory.MedicationAdministrationFactory;
 import org.openmrs.module.ipd.web.factory.ScheduleFactory;
 import org.openmrs.module.ipd.web.factory.SlotFactory;
 import org.openmrs.module.ipd.web.mapper.AcknowledgementTaskMapper;
+import org.openmrs.module.medicationadministration.api.FhirMedicationAdministrationService;
+import org.openmrs.module.medicationadministration.api.dao.FhirMedicationAdministrationDao;
+import org.openmrs.module.medicationadministration.api.translators.MedicationAdministrationTranslator;
+import org.openmrs.module.medicationadministration.model.MedicationAdministration;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -93,7 +93,7 @@ public class IPDMedicationAdministrationServiceImplTest {
         contextMock.when(Context::getAdministrationService).thenReturn(administrationService);
 
         service = new IPDMedicationAdministrationServiceImpl(
-                fhirMedicationAdministrationService, medicationAdministrationTranslator,
+                    fhirMedicationAdministrationService, medicationAdministrationTranslator,
                 medicationAdministrationFactory, slotFactory, slotService, scheduleService,
                 fhirMedicationAdministrationDao, medicationAdministrationToSlotStatusTranslator,
                 scheduleFactory, taskService, acknowledgementTaskMapper);

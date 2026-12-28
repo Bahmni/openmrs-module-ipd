@@ -7,6 +7,7 @@ import org.openmrs.BaseChangeableOpenmrsData;
 import org.openmrs.Order;
 import org.openmrs.Location;
 import org.openmrs.Concept;
+import org.openmrs.module.medicationadministration.model.MedicationAdministration;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;

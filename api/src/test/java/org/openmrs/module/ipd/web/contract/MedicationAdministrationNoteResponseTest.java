@@ -2,7 +2,7 @@ package org.openmrs.module.ipd.web.contract;
 
 import org.junit.Test;
 import org.openmrs.Concept;
-import org.openmrs.module.ipd.api.model.MedicationAdministrationNote;
+import org.openmrs.module.medicationadministration.model.MedicationAdministrationNote;
 
 import java.util.Date;
 

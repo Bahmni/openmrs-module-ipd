@@ -1,12 +1,10 @@
 package org.openmrs.module.ipd.fhir.providers.r4;
 
 import static org.hamcrest.CoreMatchers.equalTo;
-import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -33,12 +31,12 @@ import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
-import org.openmrs.module.fhir2.apiext.FhirMedicationAdministrationService;
-import org.openmrs.module.fhir2.apiext.search.param.MedicationAdministrationSearchParams;
 import org.openmrs.module.ipd.api.model.ServiceType;
 import org.openmrs.module.ipd.api.model.Slot;
 import org.openmrs.module.ipd.fhir.IPDFhirConstants;
 import org.openmrs.module.ipd.web.service.IPDVisitService;
+import org.openmrs.module.medicationadministration.api.FhirMedicationAdministrationService;
+import org.openmrs.module.medicationadministration.api.search.param.MedicationAdministrationSearchParams;
 
 @RunWith(MockitoJUnitRunner.class)
 public class MedicationAdministrationFhirResourceProviderTest {
@@ -140,12 +138,12 @@ public class MedicationAdministrationFhirResourceProviderTest {
                 .addAnd(new TokenOrListParam().add(new TokenParam(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY)));
 
         // Build two slots with linked domain MedicationAdministration
-        org.openmrs.module.ipd.api.model.MedicationAdministration domainMa1 =
-                mock(org.openmrs.module.ipd.api.model.MedicationAdministration.class);
+        org.openmrs.module.medicationadministration.model.MedicationAdministration domainMa1 =
+                mock(org.openmrs.module.medicationadministration.model.MedicationAdministration.class);
         when(domainMa1.getUuid()).thenReturn("uuid-1");
 
-        org.openmrs.module.ipd.api.model.MedicationAdministration domainMa2 =
-                mock(org.openmrs.module.ipd.api.model.MedicationAdministration.class);
+        org.openmrs.module.medicationadministration.model.MedicationAdministration domainMa2 =
+                mock(org.openmrs.module.medicationadministration.model.MedicationAdministration.class);
         when(domainMa2.getUuid()).thenReturn("uuid-2");
 
         Slot slot1 = mock(Slot.class);
@@ -206,16 +204,16 @@ public class MedicationAdministrationFhirResourceProviderTest {
         TokenAndListParam status = new TokenAndListParam()
                 .addAnd(new TokenOrListParam().add(new TokenParam("in-progress")));
 
-        org.openmrs.module.ipd.api.model.MedicationAdministration domainMa1 =
-                mock(org.openmrs.module.ipd.api.model.MedicationAdministration.class);
+        org.openmrs.module.medicationadministration.model.MedicationAdministration domainMa1 =
+                mock(org.openmrs.module.medicationadministration.model.MedicationAdministration.class);
         when(domainMa1.getUuid()).thenReturn("uuid-1");
 
-        org.openmrs.module.ipd.api.model.MedicationAdministration domainMa2 =
-                mock(org.openmrs.module.ipd.api.model.MedicationAdministration.class);
+        org.openmrs.module.medicationadministration.model.MedicationAdministration domainMa2 =
+                mock(org.openmrs.module.medicationadministration.model.MedicationAdministration.class);
         when(domainMa2.getUuid()).thenReturn("uuid-2");
 
-        org.openmrs.module.ipd.api.model.MedicationAdministration domainMa3 =
-                mock(org.openmrs.module.ipd.api.model.MedicationAdministration.class);
+        org.openmrs.module.medicationadministration.model.MedicationAdministration domainMa3 =
+                mock(org.openmrs.module.medicationadministration.model.MedicationAdministration.class);
         when(domainMa3.getUuid()).thenReturn("uuid-3");
 
         Slot slot1 = mock(Slot.class);
@@ -264,8 +262,8 @@ public class MedicationAdministrationFhirResourceProviderTest {
     }
 
     private Slot slotWithMa(String maUuid) {
-        org.openmrs.module.ipd.api.model.MedicationAdministration domainMa =
-                mock(org.openmrs.module.ipd.api.model.MedicationAdministration.class);
+        org.openmrs.module.medicationadministration.model.MedicationAdministration domainMa =
+                mock(org.openmrs.module.medicationadministration.model.MedicationAdministration.class);
         when(domainMa.getUuid()).thenReturn(maUuid);
         Slot slot = mock(Slot.class);
         when(slot.getMedicationAdministration()).thenReturn(domainMa);

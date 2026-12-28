@@ -49,12 +49,10 @@ import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Task;
+import org.openmrs.BaseOpenmrsObject;
 import org.openmrs.api.APIException;
 import org.openmrs.api.context.Context;
-import org.openmrs.module.fhir2.api.annotations.R4Provider;
-import org.openmrs.module.fhir2.apiext.FhirMedicationAdministrationService;
 import org.openmrs.module.fhir2.model.FhirTask;
-import org.openmrs.module.fhir2.apiext.search.param.MedicationAdministrationSearchParams;
 import org.openmrs.module.ipd.api.model.ServiceType;
 import org.openmrs.module.ipd.api.model.Slot;
 import org.openmrs.module.ipd.fhir.IPDFhirConstants;
@@ -67,11 +65,18 @@ import org.openmrs.module.ipd.web.service.AmendmentConflictException;
 import org.openmrs.module.ipd.web.service.IPDMedicationAdministrationService;
 import org.openmrs.module.ipd.web.service.IPDVisitService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
+import org.openmrs.module.medicationadministration.api.FhirMedicationAdministrationService;
+import org.openmrs.module.medicationadministration.api.search.param.MedicationAdministrationSearchParams;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
-@Component("medicationAdministrationFhirR4ResourceProvider")
-@R4Provider
+/**
+ * TODO
+ * The following resource provider is not exposed and hence
+ * not registered as a FHIR ResourceProvider, because it overrides the read,create,update,patch
+ * methods. The provider should ideally only register custom operations such as "$acknowlege"
+ * and handle any workflow relevant processes either extending on necessary SPI on
+ * MedicationAdministration module or using AOP interceptors.
+ */
 @Setter(PACKAGE)
 public class MedicationAdministrationFhirResourceProvider implements IResourceProvider {
 
@@ -420,7 +425,7 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
             List<String> maUuids = slots.stream()
                     .map(Slot::getMedicationAdministration)
                     .filter(Objects::nonNull)
-                    .map(org.openmrs.module.ipd.api.model.MedicationAdministration::getUuid)
+                    .map(BaseOpenmrsObject::getUuid)
                     .collect(Collectors.toList());
 
             if (maUuids.isEmpty()) {
