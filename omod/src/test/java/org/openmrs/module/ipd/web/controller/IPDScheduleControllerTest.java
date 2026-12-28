@@ -104,6 +104,50 @@ public class IPDScheduleControllerTest {
     }
 
     @Test
+    public void shouldReturnForbiddenForCreateMedicationScheduleWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_TASKS)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.createMedicationSchedule(new ScheduleMedicationRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains(PrivilegeConstants.EDIT_MEDICATION_TASKS));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForUpdateMedicationScheduleWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.EDIT_MEDICATION_TASKS)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.updateMedicationSchedule(new ScheduleMedicationRequest());
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains(PrivilegeConstants.EDIT_MEDICATION_TASKS));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForGetMedicationSlotsByDateWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getMedicationSlotsByDate("patient-uuid", startTime, endTime, null, null);
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
+    }
+
+    @Test
+    public void shouldReturnForbiddenForGetMedicationSlotsByOrderUuidsWhenUserLacksPrivilege() {
+        when(userContext.hasPrivilege(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS)).thenReturn(false);
+
+        ResponseEntity<Object> response = controller.getMedicationSlotsByOrderUuids("patient-uuid", null, null);
+
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS));
+        verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
+    }
+
+    @Test
     public void shouldReturnUnauthorizedForPatientsMedicationSummaryWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
@@ -120,6 +164,7 @@ public class IPDScheduleControllerTest {
         ResponseEntity<Object> response = controller.getSlotsForPatientsAndTime(patientUuids, startTime, endTime, null, null);
 
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertTrue(response.getBody().toString().contains(PrivilegeConstants.GET_MEDICATION_ADMINISTRATIONS));
         verifyNoInteractions(ipdScheduleService);
     }
 
