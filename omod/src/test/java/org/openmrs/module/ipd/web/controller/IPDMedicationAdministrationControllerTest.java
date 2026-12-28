@@ -8,6 +8,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
@@ -20,12 +21,12 @@ import org.openmrs.module.ipd.web.factory.MedicationAdministrationFactory;
 import org.openmrs.module.ipd.web.service.IPDMedicationAdministrationService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
@@ -66,11 +67,9 @@ public class IPDMedicationAdministrationControllerTest {
     public void shouldReturnUnauthorizedForCreateScheduledMedicationAdministrationWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.createScheduledMedicationAdministration(
-                Collections.singletonList(new MedicationAdministrationRequest()));
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.createScheduledMedicationAdministration(Collections.singletonList(new MedicationAdministrationRequest())));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(medicationAdministrationFactory);
     }
@@ -79,11 +78,9 @@ public class IPDMedicationAdministrationControllerTest {
     public void shouldReturnUnauthorizedForCreateAdhocMedicationAdministrationWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.createAdhocMedicationAdministration(
-                new MedicationAdministrationRequest());
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.createAdhocMedicationAdministration(new MedicationAdministrationRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(medicationAdministrationFactory);
     }
@@ -92,11 +89,9 @@ public class IPDMedicationAdministrationControllerTest {
     public void shouldReturnUnauthorizedForUpdateAdhocMedicationAdministrationWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.updateAdhocMedicationAdministration(
-                MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationRequest());
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.updateAdhocMedicationAdministration(MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(medicationAdministrationFactory);
     }
@@ -105,11 +100,9 @@ public class IPDMedicationAdministrationControllerTest {
     public void shouldReturnUnauthorizedForAddAmendmentNoteWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.addAmendmentNote(
-                MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationNoteRequest());
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.addAmendmentNote(MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationNoteRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdMedicationAdministrationService);
     }
 
@@ -117,11 +110,9 @@ public class IPDMedicationAdministrationControllerTest {
     public void shouldReturnUnauthorizedForAcknowledgeMedicationAdministrationWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.acknowledgeMedicationAdministration(
-                MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationAcknowledgementRequest());
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.acknowledgeMedicationAdministration(MEDICATION_ADMINISTRATION_UUID, new MedicationAdministrationAcknowledgementRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdMedicationAdministrationService);
         verifyNoInteractions(taskMapper);
     }

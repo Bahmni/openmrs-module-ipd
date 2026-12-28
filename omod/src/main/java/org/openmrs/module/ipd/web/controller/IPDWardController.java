@@ -1,6 +1,7 @@
 package org.openmrs.module.ipd.web.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.ipd.api.model.*;
 import org.openmrs.module.ipd.web.contract.IPDPatientDetailsResponse;
@@ -11,7 +12,6 @@ import org.openmrs.module.webservices.rest.web.RestConstants;
 import org.openmrs.module.webservices.rest.web.RestUtil;
 import org.openmrs.module.webservices.rest.web.v1_0.controller.BaseRestController;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +22,6 @@ import java.util.List;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.OK;
-import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
 @Controller
 @RequestMapping(value = "/rest/" + RestConstants.VERSION_1 + "/ipd/wards")
@@ -41,9 +40,7 @@ public class IPDWardController extends BaseRestController {
     public ResponseEntity<Object> getIPDWardPatientStats (@PathVariable("wardUuid") String wardUuid,
                                                           @RequestParam(value = "providerUuid") String providerUuid) throws ParseException {
         if (!Context.isAuthenticated()) {
-            HttpHeaders responseHeaders = new HttpHeaders();
-            responseHeaders.add(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"OpenMRS\"");
-            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), responseHeaders, UNAUTHORIZED);
+            throw new APIAuthenticationException("User is not authenticated");
         }
         if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User doesn't have the following privilege " + PrivilegeConstants.GET_IPD_WARD_PATIENTS), FORBIDDEN);
@@ -59,9 +56,7 @@ public class IPDWardController extends BaseRestController {
                                                            @RequestParam (value = "limit") Integer limit,
                                                     @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
         if (!Context.isAuthenticated()) {
-            HttpHeaders responseHeaders = new HttpHeaders();
-            responseHeaders.add(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"OpenMRS\"");
-            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), responseHeaders, UNAUTHORIZED);
+            throw new APIAuthenticationException("User is not authenticated");
         }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
@@ -83,9 +78,7 @@ public class IPDWardController extends BaseRestController {
                                                                 @RequestParam (value = "limit") Integer limit,
                                                                 @RequestParam(value = "sortBy", required = false) String sortBy)  throws ParseException {
         if (!Context.isAuthenticated()) {
-            HttpHeaders responseHeaders = new HttpHeaders();
-            responseHeaders.add(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"OpenMRS\"");
-            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), responseHeaders, UNAUTHORIZED);
+            throw new APIAuthenticationException("User is not authenticated");
         }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {
@@ -108,9 +101,7 @@ public class IPDWardController extends BaseRestController {
                                                        @RequestParam(value = "searchValue") String searchValue,
                                                        @RequestParam(value = "sortBy", required = false) String sortBy) throws ParseException {
         if (!Context.isAuthenticated()) {
-            HttpHeaders responseHeaders = new HttpHeaders();
-            responseHeaders.add(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"OpenMRS\"");
-            return new ResponseEntity<>(RestUtil.wrapErrorResponse(new Exception(), "User is not authenticated"), responseHeaders, UNAUTHORIZED);
+            throw new APIAuthenticationException("User is not authenticated");
         }
         try {
             if (!Context.getUserContext().hasPrivilege(PrivilegeConstants.GET_IPD_WARD_PATIENTS)) {

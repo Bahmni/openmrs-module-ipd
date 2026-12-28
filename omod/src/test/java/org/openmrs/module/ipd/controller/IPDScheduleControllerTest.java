@@ -7,6 +7,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.PatientService;
 import org.openmrs.api.VisitService;
@@ -17,13 +18,13 @@ import org.openmrs.module.ipd.web.controller.IPDScheduleController;
 import org.openmrs.module.ipd.web.service.IPDScheduleService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -80,12 +81,9 @@ public class IPDScheduleControllerTest {
     public void getSlotsForPatientsAndTime_whenNotAuthenticated_returnsUnauthorized() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.getSlotsForPatientsAndTime(
-                Collections.singletonList("patient-uuid"), START_TIME, END_TIME, false, false);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.getSlotsForPatientsAndTime(Collections.singletonList("patient-uuid"), START_TIME, END_TIME, false, false));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 

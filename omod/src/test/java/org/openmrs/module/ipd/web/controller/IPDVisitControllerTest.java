@@ -7,16 +7,17 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
 import org.openmrs.module.ipd.web.service.IPDVisitService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -52,11 +53,9 @@ public class IPDVisitControllerTest {
     public void shouldReturnUnauthorizedForGetVisitWiseMedicationsWhenNotAuthenticated() throws Exception {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.getVisitWiseMedications(VISIT_UUID, null);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.getVisitWiseMedications(VISIT_UUID, null));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdVisitService);
     }
 

@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.openmrs.Patient;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
@@ -17,12 +18,12 @@ import org.openmrs.module.ipd.web.controller.IPDCareTeamController;
 import org.openmrs.module.ipd.web.service.IPDCareTeamService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
@@ -68,11 +69,9 @@ public class IPDCareTeamControllerTest {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
         CareTeamRequest request = new CareTeamRequest(PATIENT_UUID, Collections.emptyList());
 
-        ResponseEntity<Object> response = controller.saveCareTeamParticipants(request);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.saveCareTeamParticipants(request));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdCareTeamService);
     }
 

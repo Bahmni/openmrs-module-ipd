@@ -7,6 +7,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.PatientService;
 import org.openmrs.api.VisitService;
@@ -17,13 +18,13 @@ import org.openmrs.module.ipd.web.contract.ScheduleMedicationRequest;
 import org.openmrs.module.ipd.web.service.IPDScheduleService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
@@ -66,11 +67,9 @@ public class IPDScheduleControllerTest {
     public void shouldReturnUnauthorizedForCreateMedicationScheduleWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.createMedicationSchedule(new ScheduleMedicationRequest());
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.createMedicationSchedule(new ScheduleMedicationRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
@@ -78,11 +77,9 @@ public class IPDScheduleControllerTest {
     public void shouldReturnUnauthorizedForUpdateMedicationScheduleWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.updateMedicationSchedule(new ScheduleMedicationRequest());
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.updateMedicationSchedule(new ScheduleMedicationRequest()));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
@@ -90,11 +87,9 @@ public class IPDScheduleControllerTest {
     public void shouldReturnUnauthorizedForGetMedicationSlotsByDateWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.getMedicationSlotsByDate("patient-uuid", startTime, endTime, null, null);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.getMedicationSlotsByDate("patient-uuid", startTime, endTime, null, null));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
@@ -102,11 +97,9 @@ public class IPDScheduleControllerTest {
     public void shouldReturnUnauthorizedForGetMedicationSlotsByOrderUuidsWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.getMedicationSlotsByOrderUuids("patient-uuid", null, null);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.getMedicationSlotsByOrderUuids("patient-uuid", null, null));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 
@@ -114,11 +107,9 @@ public class IPDScheduleControllerTest {
     public void shouldReturnUnauthorizedForPatientsMedicationSummaryWhenNotAuthenticated() {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.getSlotsForPatientsAndTime(patientUuids, startTime, endTime, null, null);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class,
+                () -> controller.getSlotsForPatientsAndTime(patientUuids, startTime, endTime, null, null));
+        assertEquals("User is not authenticated", ex.getMessage());
         verifyNoInteractions(ipdScheduleService, visitService, patientService, scheduleService);
     }
 

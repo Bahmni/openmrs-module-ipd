@@ -3,10 +3,12 @@ package org.openmrs.module.ipd.controller;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.function.ThrowingRunnable;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.context.Context;
 import org.openmrs.api.context.UserContext;
@@ -15,13 +17,13 @@ import org.openmrs.module.ipd.api.model.WardPatientsSummary;
 import org.openmrs.module.ipd.web.controller.IPDWardController;
 import org.openmrs.module.ipd.web.service.IPDWardService;
 import org.openmrs.module.ipd.web.util.PrivilegeConstants;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
@@ -67,9 +69,7 @@ public class IPDWardControllerTest {
     public void getIPDWardPatientStats_whenNotAuthenticated_returnsUnauthorized() throws Exception {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.getIPDWardPatientStats(WARD_UUID, PROVIDER_UUID);
-
-        assertUnauthorized(response);
+        assertUnauthorized(() -> controller.getIPDWardPatientStats(WARD_UUID, PROVIDER_UUID));
         verifyNoInteractions(ipdWardService);
     }
 
@@ -77,9 +77,7 @@ public class IPDWardControllerTest {
     public void getIPDWardPatient_whenNotAuthenticated_returnsUnauthorized() throws Exception {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.getIPDWardPatient(WARD_UUID, 0, 10, null);
-
-        assertUnauthorized(response);
+        assertUnauthorized(() -> controller.getIPDWardPatient(WARD_UUID, 0, 10, null));
         verifyNoInteractions(ipdWardService);
     }
 
@@ -87,9 +85,7 @@ public class IPDWardControllerTest {
     public void getIPDWardPatientsForProvider_whenNotAuthenticated_returnsUnauthorized() throws Exception {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.getIPDWardPatientsForProvider(WARD_UUID, PROVIDER_UUID, 0, 10, null);
-
-        assertUnauthorized(response);
+        assertUnauthorized(() -> controller.getIPDWardPatientsForProvider(WARD_UUID, PROVIDER_UUID, 0, 10, null));
         verifyNoInteractions(ipdWardService);
     }
 
@@ -97,10 +93,7 @@ public class IPDWardControllerTest {
     public void searchIPDWardPatient_whenNotAuthenticated_returnsUnauthorized() throws Exception {
         contextMock.when(Context::isAuthenticated).thenReturn(false);
 
-        ResponseEntity<Object> response = controller.searchIPDWardPatient(WARD_UUID, 0, 10,
-                Collections.singletonList("patientName"), "Jane", null);
-
-        assertUnauthorized(response);
+        assertUnauthorized(() -> controller.searchIPDWardPatient(WARD_UUID, 0, 10, Collections.singletonList("patientName"), "Jane", null));
         verifyNoInteractions(ipdWardService);
     }
 
@@ -174,9 +167,8 @@ public class IPDWardControllerTest {
         assertTrue(response.getBody().toString().contains(PrivilegeConstants.GET_IPD_WARD_PATIENTS));
     }
 
-    private void assertUnauthorized(ResponseEntity<Object> response) {
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        assertEquals("Basic realm=\"OpenMRS\"", response.getHeaders().getFirst(HttpHeaders.WWW_AUTHENTICATE));
-        assertTrue(response.getBody().toString().contains("not authenticated"));
+    private void assertUnauthorized(ThrowingRunnable call) {
+        APIAuthenticationException ex = assertThrows(APIAuthenticationException.class, call);
+        assertEquals("User is not authenticated", ex.getMessage());
     }
 }
