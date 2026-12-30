@@ -7,8 +7,11 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
@@ -270,6 +273,63 @@ public class MedicationAdministrationFhirResourceProviderTest {
         Slot slot = mock(Slot.class);
         when(slot.getMedicationAdministration()).thenReturn(domainMa);
         return slot;
+    }
+
+    @Test
+    public void search_withoutAnyParameter_isRejectedWithoutQueryingTheServices() {
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> provider.searchMedicationAdministrations(null, null, null, null, null));
+
+        assertThat(e.getMessage(), equalTo(MedicationAdministrationFhirResourceProvider.MISSING_SCOPE_MESSAGE));
+        verifyNoInteractions(service, ipdVisitService);
+    }
+
+    @Test
+    public void search_withEmptyParameters_isRejected() {
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> provider.searchMedicationAdministrations(new ReferenceAndListParam(), new ReferenceAndListParam(),
+                        new ReferenceAndListParam(), new TokenAndListParam(), new TokenAndListParam()));
+
+        assertThat(e.getMessage(), equalTo(MedicationAdministrationFhirResourceProvider.MISSING_SCOPE_MESSAGE));
+        verifyNoInteractions(service, ipdVisitService);
+    }
+
+    @Test
+    public void search_withOnlyFilterParameters_isRejected() {
+        // status and category refine a search but do not scope it to a patient, encounter or visit
+        assertRejected(null, null, null, categoryOf("completed"), null);
+        assertRejected(null, null, null, null, categoryOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
+    }
+
+    @Test
+    public void search_withEachScopingParameter_isAccepted() {
+        when(service.searchForMedicationAdministration(any()))
+                .thenReturn(new ca.uhn.fhir.rest.server.SimpleBundleProvider(Collections.emptyList()));
+
+        provider.searchMedicationAdministrations(referenceOf("patient-uuid"), null, null, null, null);
+        provider.searchMedicationAdministrations(null, referenceOf("encounter-uuid"), null, null, null);
+        provider.searchMedicationAdministrations(null, null, referenceOf(VISIT_UUID), null, null);
+
+        verify(service, times(3)).searchForMedicationAdministration(any());
+    }
+
+    @Test
+    public void search_withAFilterAndAScopingParameter_isAccepted() {
+        when(service.searchForMedicationAdministration(any()))
+                .thenReturn(new ca.uhn.fhir.rest.server.SimpleBundleProvider(Collections.emptyList()));
+
+        provider.searchMedicationAdministrations(referenceOf("patient-uuid"), null, null, categoryOf("completed"), null);
+
+        verify(service).searchForMedicationAdministration(any());
+    }
+
+    private void assertRejected(ReferenceAndListParam patient, ReferenceAndListParam context,
+            ReferenceAndListParam visit, TokenAndListParam status, TokenAndListParam category) {
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> provider.searchMedicationAdministrations(patient, context, visit, status, category));
+
+        assertThat(e.getMessage(), equalTo(MedicationAdministrationFhirResourceProvider.MISSING_SCOPE_MESSAGE));
+        verifyNoInteractions(service, ipdVisitService);
     }
 
     @Test(expected = InvalidRequestException.class)

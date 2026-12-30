@@ -23,6 +23,7 @@ import ca.uhn.fhir.rest.api.MethodOutcome;
 import ca.uhn.fhir.rest.api.PatchTypeEnum;
 import ca.uhn.fhir.rest.api.server.IBundleProvider;
 import ca.uhn.fhir.rest.api.server.RequestDetails;
+import ca.uhn.fhir.rest.param.BaseAndListParam;
 import ca.uhn.fhir.rest.param.ReferenceAndListParam;
 import ca.uhn.fhir.rest.param.ReferenceOrListParam;
 import ca.uhn.fhir.rest.param.ReferenceParam;
@@ -88,6 +89,8 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
     private MedicationAdministrationFhirRequestMapper requestMapper;
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    static final String MISSING_SCOPE_MESSAGE = "At least one scoping search parameter ('patient', 'context' or 'visit') is required to search MedicationAdministration";
 
     @Override
     public Class<? extends IBaseResource> getResourceType() {
@@ -405,6 +408,11 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
             @OptionalParam(name = MedicationAdministration.SP_STATUS) TokenAndListParam status,
             @OptionalParam(name = IPDFhirConstants.SP_MEDICATION_ADMIN_CATEGORY) TokenAndListParam category) {
 
+        // TODO: this guard only covers this provider. Check whether fhir2Extension, which supplies
+        // FhirMedicationAdministrationService, publishes its own MedicationAdministration provider
+        // that reaches the service without going through here.
+        requireScope(patientReference, contextReference, visitReference);
+
         if (category != null) {
             validateEmergencyCategory(category);
 
@@ -445,6 +453,21 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
         params.setVisitReference(visitReference);
         params.setStatus(status);
         return new CategoryDecoratingBundleProvider(service.searchForMedicationAdministration(params), this::applyCategory);
+    }
+
+    /**
+     * Without a scoping parameter (patient, context or visit) the search returns the administrations of
+     * every patient and visit (BAH-5406). Filters such as status or category only refine an already
+     * scoped search, so they do not count. A parameter that is present but holds no value (for example
+     * {@code patient=}) does not count either.
+     */
+    private void requireScope(BaseAndListParam<?>... scopeParams) {
+        for (BaseAndListParam<?> scopeParam : scopeParams) {
+            if (scopeParam != null && !scopeParam.getValuesAsQueryTokens().isEmpty()) {
+                return;
+            }
+        }
+        throw new InvalidRequestException(MISSING_SCOPE_MESSAGE);
     }
 
     private void validateEmergencyCategory(TokenAndListParam category) {

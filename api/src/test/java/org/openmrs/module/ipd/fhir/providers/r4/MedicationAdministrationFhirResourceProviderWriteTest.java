@@ -541,7 +541,11 @@ public class MedicationAdministrationFhirResourceProviderWriteTest {
         IBundleProvider upstream = new SimpleBundleProvider(java.util.Arrays.<org.hl7.fhir.instance.model.api.IBaseResource>asList(stored(false), stored(true)));
         when(service.searchForMedicationAdministration(any())).thenReturn(upstream);
 
-        IBundleProvider results = provider.searchMedicationAdministrations(null, null, null, null, null);
+        // a search needs at least one filter (BAH-5406), so scope it to a patient
+        ca.uhn.fhir.rest.param.ReferenceAndListParam patient = new ca.uhn.fhir.rest.param.ReferenceAndListParam()
+                .addAnd(new ca.uhn.fhir.rest.param.ReferenceOrListParam().add(new ca.uhn.fhir.rest.param.ReferenceParam("patient-uuid")));
+
+        IBundleProvider results = provider.searchMedicationAdministrations(patient, null, null, null, null);
 
         java.util.List<org.hl7.fhir.instance.model.api.IBaseResource> resources = results.getResources(0, 10);
         assertThat(((MedicationAdministration) resources.get(0)).hasCategory(), is(true));
