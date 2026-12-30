@@ -89,6 +89,8 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
+    static final String MISSING_SCOPE_MESSAGE = "At least one scoping search parameter ('patient', 'context' or 'visit') is required to search MedicationAdministration";
+
     @Override
     public Class<? extends IBaseResource> getResourceType() {
         return MedicationAdministration.class;
@@ -405,6 +407,8 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
             @OptionalParam(name = MedicationAdministration.SP_STATUS) TokenAndListParam status,
             @OptionalParam(name = IPDFhirConstants.SP_MEDICATION_ADMIN_CATEGORY) TokenAndListParam category) {
 
+        requireScope(patientReference, contextReference, visitReference);
+
         if (category != null) {
             validateEmergencyCategory(category);
 
@@ -445,6 +449,36 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
         params.setVisitReference(visitReference);
         params.setStatus(status);
         return new CategoryDecoratingBundleProvider(service.searchForMedicationAdministration(params), this::applyCategory);
+    }
+
+    /**
+     * Without a scoping parameter (patient, context or visit) the search returns the administrations of
+     * every patient and visit (BAH-5406). Filters such as status or category only refine an already
+     * scoped search, so they do not count. A scoping parameter counts only when one of its references
+     * carries a non-blank id and no {@code :missing} modifier; {@code patient=} and
+     * {@code patient:missing=false} are parsed into non-empty parameters that scope nothing.
+     */
+    private void requireScope(ReferenceAndListParam... scopeParams) {
+        for (ReferenceAndListParam scopeParam : scopeParams) {
+            if (hasScopingReference(scopeParam)) {
+                return;
+            }
+        }
+        throw new InvalidRequestException(MISSING_SCOPE_MESSAGE);
+    }
+
+    private boolean hasScopingReference(ReferenceAndListParam scopeParam) {
+        if (scopeParam == null) {
+            return false;
+        }
+        for (ReferenceOrListParam orList : scopeParam.getValuesAsQueryTokens()) {
+            for (ReferenceParam reference : orList.getValuesAsQueryTokens()) {
+                if (StringUtils.isNotBlank(reference.getIdPart()) && reference.getMissing() == null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void validateEmergencyCategory(TokenAndListParam category) {

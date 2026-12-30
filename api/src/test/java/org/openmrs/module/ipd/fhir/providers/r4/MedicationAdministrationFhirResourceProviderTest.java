@@ -7,14 +7,19 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import ca.uhn.fhir.context.FhirContext;
+import ca.uhn.fhir.rest.api.QualifiedParamList;
 import ca.uhn.fhir.rest.api.server.IBundleProvider;
 import ca.uhn.fhir.rest.param.ReferenceAndListParam;
 import ca.uhn.fhir.rest.param.ReferenceOrListParam;
@@ -255,7 +260,15 @@ public class MedicationAdministrationFhirResourceProviderTest {
         assertThat(resources, hasSize(2));
     }
 
-    private TokenAndListParam categoryOf(String value) {
+    private ReferenceAndListParam parsedReference(String name, String qualifier, String value) {
+        ReferenceAndListParam param = new ReferenceAndListParam();
+        QualifiedParamList values = qualifier == null ? QualifiedParamList.singleton(value)
+                : QualifiedParamList.singleton(qualifier, value);
+        param.setValuesAsQueryTokens(FhirContext.forR4Cached(), name, Collections.singletonList(values));
+        return param;
+    }
+
+    private TokenAndListParam tokenOf(String value) {
         return new TokenAndListParam().addAnd(new TokenOrListParam().add(new TokenParam(value)));
     }
 
@@ -272,15 +285,83 @@ public class MedicationAdministrationFhirResourceProviderTest {
         return slot;
     }
 
+    @Test
+    public void search_withoutAnyParameter_isRejectedWithoutQueryingTheServices() {
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> provider.searchMedicationAdministrations(null, null, null, null, null));
+
+        assertThat(e.getMessage(), equalTo(MedicationAdministrationFhirResourceProvider.MISSING_SCOPE_MESSAGE));
+        verifyNoInteractions(service, ipdVisitService);
+    }
+
+    @Test
+    public void search_withEmptyParameters_isRejected() {
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> provider.searchMedicationAdministrations(new ReferenceAndListParam(), new ReferenceAndListParam(),
+                        new ReferenceAndListParam(), new TokenAndListParam(), new TokenAndListParam()));
+
+        assertThat(e.getMessage(), equalTo(MedicationAdministrationFhirResourceProvider.MISSING_SCOPE_MESSAGE));
+        verifyNoInteractions(service, ipdVisitService);
+    }
+
+    @Test
+    public void search_withScopeParametersThatCarryNoId_isRejected() {
+        // HAPI binds ?patient= to a ReferenceParam with a blank value, and ?patient:missing=false to one that
+        // only has the missing flag set; neither scopes the search
+        assertRejected(parsedReference("patient", null, ""), null, null, null, null);
+        assertRejected(null, parsedReference("context", null, ""), null, null, null);
+        assertRejected(null, null, parsedReference("visit", null, ""), null, null);
+        assertRejected(parsedReference("patient", ":missing", "false"), null, null, null, null);
+        assertRejected(parsedReference("patient", ":missing", "true"), null, null, null, null);
+    }
+
+    @Test
+    public void search_withOnlyFilterParameters_isRejected() {
+        // status and category refine a search but do not scope it to a patient, encounter or visit
+        assertRejected(null, null, null, tokenOf("completed"), null);
+        assertRejected(null, null, null, null, tokenOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
+    }
+
+    @Test
+    public void search_withEachScopingParameter_isAccepted() {
+        when(service.searchForMedicationAdministration(any()))
+                .thenReturn(new ca.uhn.fhir.rest.server.SimpleBundleProvider(Collections.emptyList()));
+
+        provider.searchMedicationAdministrations(referenceOf("patient-uuid"), null, null, null, null);
+        provider.searchMedicationAdministrations(null, referenceOf("encounter-uuid"), null, null, null);
+        provider.searchMedicationAdministrations(null, null, referenceOf(VISIT_UUID), null, null);
+
+        verify(service, times(3)).searchForMedicationAdministration(any());
+    }
+
+    @Test
+    public void search_withAFilterAndAScopingParameter_isAccepted() {
+        when(service.searchForMedicationAdministration(any()))
+                .thenReturn(new ca.uhn.fhir.rest.server.SimpleBundleProvider(Collections.emptyList()));
+
+        provider.searchMedicationAdministrations(referenceOf("patient-uuid"), null, null, tokenOf("completed"), null);
+
+        verify(service).searchForMedicationAdministration(any());
+    }
+
+    private void assertRejected(ReferenceAndListParam patient, ReferenceAndListParam context,
+            ReferenceAndListParam visit, TokenAndListParam status, TokenAndListParam category) {
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> provider.searchMedicationAdministrations(patient, context, visit, status, category));
+
+        assertThat(e.getMessage(), equalTo(MedicationAdministrationFhirResourceProvider.MISSING_SCOPE_MESSAGE));
+        verifyNoInteractions(service, ipdVisitService);
+    }
+
     @Test(expected = InvalidRequestException.class)
     public void search_withEmergencyCategoryAndNoVisit_throwsInvalidRequest() {
         provider.searchMedicationAdministrations(null, null, null, null,
-                categoryOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
+                tokenOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
     }
 
     @Test(expected = InvalidRequestException.class)
     public void search_withUnsupportedCategory_throwsInvalidRequest() {
-        provider.searchMedicationAdministrations(null, null, referenceOf(VISIT_UUID), null, categoryOf("routine"));
+        provider.searchMedicationAdministrations(null, null, referenceOf(VISIT_UUID), null, tokenOf("routine"));
     }
 
     @Test
@@ -289,7 +370,7 @@ public class MedicationAdministrationFhirResourceProviderTest {
                 .thenReturn(Collections.emptyList());
 
         IBundleProvider results = provider.searchMedicationAdministrations(null, null, referenceOf(VISIT_UUID), null,
-                categoryOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
+                tokenOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
 
         assertThat(getResources(results), hasSize(0));
     }
@@ -311,7 +392,7 @@ public class MedicationAdministrationFhirResourceProviderTest {
         when(service.get(Arrays.asList("uuid-1", "uuid-2"))).thenReturn(Arrays.asList(ma1, ma2));
 
         IBundleProvider results = provider.searchMedicationAdministrations(referenceOf("patient-a"), null,
-                referenceOf(VISIT_UUID), null, categoryOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
+                referenceOf(VISIT_UUID), null, tokenOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
 
         List<IBaseResource> resources = getResources(results);
         assertThat(resources, hasSize(1));
@@ -333,7 +414,7 @@ public class MedicationAdministrationFhirResourceProviderTest {
                 .addAnd(new TokenOrListParam().add(new TokenParam("completed")));
 
         IBundleProvider results = provider.searchMedicationAdministrations(null, null, referenceOf(VISIT_UUID), status,
-                categoryOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
+                tokenOf(IPDFhirConstants.MEDICATION_ADMIN_CATEGORY_EMERGENCY));
 
         assertThat(getResources(results), hasSize(0));
     }
