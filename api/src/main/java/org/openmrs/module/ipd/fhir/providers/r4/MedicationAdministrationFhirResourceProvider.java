@@ -23,7 +23,6 @@ import ca.uhn.fhir.rest.api.MethodOutcome;
 import ca.uhn.fhir.rest.api.PatchTypeEnum;
 import ca.uhn.fhir.rest.api.server.IBundleProvider;
 import ca.uhn.fhir.rest.api.server.RequestDetails;
-import ca.uhn.fhir.rest.param.BaseAndListParam;
 import ca.uhn.fhir.rest.param.ReferenceAndListParam;
 import ca.uhn.fhir.rest.param.ReferenceOrListParam;
 import ca.uhn.fhir.rest.param.ReferenceParam;
@@ -455,16 +454,31 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
     /**
      * Without a scoping parameter (patient, context or visit) the search returns the administrations of
      * every patient and visit (BAH-5406). Filters such as status or category only refine an already
-     * scoped search, so they do not count. A parameter that is present but holds no value (for example
-     * {@code patient=}) does not count either.
+     * scoped search, so they do not count. A scoping parameter counts only when one of its references
+     * carries a non-blank id and no {@code :missing} modifier; {@code patient=} and
+     * {@code patient:missing=false} are parsed into non-empty parameters that scope nothing.
      */
-    private void requireScope(BaseAndListParam<?>... scopeParams) {
-        for (BaseAndListParam<?> scopeParam : scopeParams) {
-            if (scopeParam != null && !scopeParam.getValuesAsQueryTokens().isEmpty()) {
+    private void requireScope(ReferenceAndListParam... scopeParams) {
+        for (ReferenceAndListParam scopeParam : scopeParams) {
+            if (hasScopingReference(scopeParam)) {
                 return;
             }
         }
         throw new InvalidRequestException(MISSING_SCOPE_MESSAGE);
+    }
+
+    private boolean hasScopingReference(ReferenceAndListParam scopeParam) {
+        if (scopeParam == null) {
+            return false;
+        }
+        for (ReferenceOrListParam orList : scopeParam.getValuesAsQueryTokens()) {
+            for (ReferenceParam reference : orList.getValuesAsQueryTokens()) {
+                if (StringUtils.isNotBlank(reference.getIdPart()) && reference.getMissing() == null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void validateEmergencyCategory(TokenAndListParam category) {
