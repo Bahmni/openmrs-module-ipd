@@ -408,9 +408,6 @@ public class MedicationAdministrationFhirResourceProvider implements IResourcePr
             @OptionalParam(name = MedicationAdministration.SP_STATUS) TokenAndListParam status,
             @OptionalParam(name = IPDFhirConstants.SP_MEDICATION_ADMIN_CATEGORY) TokenAndListParam category) {
 
-        // TODO: this guard only covers this provider. Check whether fhir2Extension, which supplies
-        // FhirMedicationAdministrationService, publishes its own MedicationAdministration provider
-        // that reaches the service without going through here.
         requireScope(patientReference, contextReference, visitReference);
 
         if (category != null) {
